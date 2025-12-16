@@ -1,6 +1,5 @@
 package com.hahn.taskmanager.domain.task;
 
-import com.hahn.taskmanager.domain.project.Project;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
@@ -20,20 +19,20 @@ public class TaskServiceImpl implements TaskService {
             String title,
             String description,
             LocalDate dueDate,
-            Project project
+            String projectId,
+            String userId
     ) {
-        Task task = new Task(title, description, dueDate, project);
-        task.setStatus(TaskStatus.TODO);
+        Task task = new Task(title, description, dueDate, projectId, userId);
         return taskRepository.save(task);
     }
 
     @Override
-    public List<Task> getProjectTasks(Long projectId) {
+    public List<Task> getProjectTasks(String projectId) {
         return taskRepository.findByProjectId(projectId);
     }
 
     @Override
-    public Task getById(Long id) {
+    public Task getById(String id) {
         return taskRepository.findById(id).orElse(null);
     }
 
@@ -54,12 +53,12 @@ public class TaskServiceImpl implements TaskService {
     }
 
     @Override
-    public void deleteTask(Task task) {
-        taskRepository.delete(task);
+    public void deleteTask(String taskId) {
+        taskRepository.deleteById(taskId);
     }
 
     @Override
-    public List<Task> getAllTasksByUser(Long userId) {
-        return taskRepository.findByProjectOwnerId(userId);
+    public List<Task> getAllTasksByUser(String userId) {
+        return taskRepository.findByUserId(userId);
     }
 }

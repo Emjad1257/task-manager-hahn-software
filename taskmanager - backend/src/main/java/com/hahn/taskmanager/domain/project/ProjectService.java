@@ -1,24 +1,14 @@
 package com.hahn.taskmanager.domain.project;
 
-import com.hahn.taskmanager.domain.user.User;
-
 import java.util.List;
 
 public interface ProjectService {
 
-    // CREATE
-    Project createProject(String title, String description, User owner);
+    Project createProject(String title, String description, String userId);
 
-    // READ
-    List<Project> getUserProjects(Long userId);
+    List<Project> getUserProjects(String userId);
 
-    Project getById(Long id);
+    Project getById(String id);
 
-    // DELETE
-    void deleteProject(Project project);
-
-    // PROGRESS
-    long countTasks(Long projectId);
-
-    long countDoneTasks(Long projectId);
+    void deleteProject(String projectId);
 }

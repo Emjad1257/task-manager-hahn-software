@@ -11,6 +11,7 @@ public class ProjectMapper {
 
     public ProjectDto toDto(Project project) {
         if (project == null) return null;
+
         return new ProjectDto(
                 project.getId(),
                 project.getTitle(),
@@ -19,6 +20,8 @@ public class ProjectMapper {
     }
 
     public List<ProjectDto> toDtoList(List<Project> projects) {
-        return projects.stream().map(this::toDto).toList();
+        return projects.stream()
+                .map(this::toDto)
+                .toList();
     }
 }

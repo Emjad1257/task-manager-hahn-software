@@ -1,53 +1,54 @@
 package com.hahn.taskmanager.domain.task;
 
-import com.hahn.taskmanager.domain.project.Project;
-import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
+import org.springframework.data.annotation.Id;
+import org.springframework.data.mongodb.core.mapping.Document;
 
 import java.time.LocalDate;
 
-@Entity
-@Table(name = "tasks")
+@Document(collection = "tasks")
 public class Task {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    private String id;
 
     @NotBlank
-    @Column(nullable = false)
     private String title;
 
     private String description;
 
     private LocalDate dueDate;
 
-    // 🔥 REAL TASK PROGRESSION
-    @Enumerated(EnumType.STRING)
-    @Column(nullable = false)
     private TaskStatus status = TaskStatus.TODO;
 
-    @ManyToOne
-    @JoinColumn(name = "project_id", nullable = false)
-    private Project project;
+    // 🔑 Relations NoSQL
+    private String projectId;
+    private String userId;
 
     public Task() {}
 
-    public Task(String title, String description, LocalDate dueDate, Project project) {
+    public Task(
+            String title,
+            String description,
+            LocalDate dueDate,
+            String projectId,
+            String userId
+    ) {
         this.title = title;
         this.description = description;
         this.dueDate = dueDate;
-        this.project = project;
-        this.status = TaskStatus.TODO; // default state
+        this.projectId = projectId;
+        this.userId = userId;
+        this.status = TaskStatus.TODO;
     }
 
     // ================= GETTERS / SETTERS =================
 
-    public Long getId() {
+    public String getId() {
         return id;
     }
 
-    public void setId(Long id) {
+    public void setId(String id) {
         this.id = id;
     }
 
@@ -83,11 +84,19 @@ public class Task {
         this.status = status;
     }
 
-    public Project getProject() {
-        return project;
+    public String getProjectId() {
+        return projectId;
     }
 
-    public void setProject(Project project) {
-        this.project = project;
+    public void setProjectId(String projectId) {
+        this.projectId = projectId;
+    }
+
+    public String getUserId() {
+        return userId;
+    }
+
+    public void setUserId(String userId) {
+        this.userId = userId;
     }
 }

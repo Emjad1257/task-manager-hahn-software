@@ -1,62 +1,74 @@
 package com.hahn.taskmanager.domain.project;
 
-import com.fasterxml.jackson.annotation.JsonIgnore;
-import com.hahn.taskmanager.domain.task.Task;
-import com.hahn.taskmanager.domain.user.User;
-import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
+import org.springframework.data.annotation.Id;
+import org.springframework.data.mongodb.core.mapping.Document;
 
 import java.time.LocalDateTime;
-import java.util.List;
 
-@Entity
-@Table(name = "projects")
+@Document(collection = "projects")
 public class Project {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    private String id;
 
     @NotBlank
-    @Column(nullable = false)
     private String title;
 
     private String description;
 
-    @ManyToOne
-    @JoinColumn(name = "user_id", nullable = false)
-    private User owner;
-
-    @JsonIgnore
-    @OneToMany(mappedBy = "project", cascade = CascadeType.ALL, orphanRemoval = true)
-    private List<Task> tasks;
+    // 🔑 lien logique vers User
+    private String userId;
 
     private LocalDateTime createdAt = LocalDateTime.now();
 
     public Project() {}
 
-    public Project(String title, String description, User owner) {
+    public Project(String title, String description, String userId) {
         this.title = title;
         this.description = description;
-        this.owner = owner;
+        this.userId = userId;
     }
 
-    // Getters / Setters …
-    public Long getId() { return id; }
-    public void setId(Long id) { this.id = id; }
+    // ================= GETTERS / SETTERS =================
 
-    public String getTitle() { return title; }
-    public void setTitle(String title) { this.title = title; }
+    public String getId() {
+        return id;
+    }
 
-    public String getDescription() { return description; }
-    public void setDescription(String description) { this.description = description; }
+    public void setId(String id) {
+        this.id = id;
+    }
 
-    public User getOwner() { return owner; }
-    public void setOwner(User owner) { this.owner = owner; }
+    public String getTitle() {
+        return title;
+    }
 
-    public List<Task> getTasks() { return tasks; }
-    public void setTasks(List<Task> tasks) { this.tasks = tasks; }
+    public void setTitle(String title) {
+        this.title = title;
+    }
 
-    public LocalDateTime getCreatedAt() { return createdAt; }
-    public void setCreatedAt(LocalDateTime createdAt) { this.createdAt = createdAt; }
+    public String getDescription() {
+        return description;
+    }
+
+    public void setDescription(String description) {
+        this.description = description;
+    }
+
+    public String getUserId() {
+        return userId;
+    }
+
+    public void setUserId(String userId) {
+        this.userId = userId;
+    }
+
+    public LocalDateTime getCreatedAt() {
+        return createdAt;
+    }
+
+    public void setCreatedAt(LocalDateTime createdAt) {
+        this.createdAt = createdAt;
+    }
 }

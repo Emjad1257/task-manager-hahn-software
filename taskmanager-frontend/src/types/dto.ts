@@ -10,7 +10,7 @@ export type LoginResponse = {
 
 // ================== PROJECT ==================
 export type ProjectDto = {
-  id: number;
+  id: string;            // ✅ STRING (MongoDB)
   title: string;
   description?: string;
 };
@@ -19,18 +19,15 @@ export type ProjectDto = {
 export type TaskStatus = "TODO" | "IN_PROGRESS" | "DONE";
 
 export type TaskDto = {
-  id: number;
+  id: string;            // ✅ STRING
   title: string;
   description?: string;
   dueDate?: string;
   status: TaskStatus;
-  projectId: number;
+  projectId: string;     // ✅ STRING
   projectTitle: string;
 };
 
-
-
-// Payload used for updating a task (PUT /api/tasks/{id})
 export type UpdateTaskDto = {
   title: string;
   description?: string;

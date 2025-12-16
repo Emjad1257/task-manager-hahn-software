@@ -1,37 +1,35 @@
 package com.hahn.taskmanager.api.dto;
 
-import java.time.LocalDate;
-
 import com.hahn.taskmanager.domain.task.TaskStatus;
 import jakarta.validation.constraints.NotBlank;
 
+import java.time.LocalDate;
+
 public class TaskDto {
 
-    private Long id;
+    private String id;
 
     @NotBlank(message = "Title is required")
     private String title;
 
     private String description;
-
     private LocalDate dueDate;
-
-    //  REAL task progress
     private TaskStatus status;
 
-    //  PROJECT INFO
-    private Long projectId;
+    // 🔑 MongoDB relations
+    private String projectId;
     private String projectTitle;
 
     public TaskDto() {}
 
+    // ✅ constructeur utilisé par TaskMapper
     public TaskDto(
-            Long id,
+            String id,
             String title,
             String description,
             LocalDate dueDate,
             TaskStatus status,
-            Long projectId,
+            String projectId,
             String projectTitle
     ) {
         this.id = id;
@@ -45,59 +43,24 @@ public class TaskDto {
 
     // ================= GETTERS / SETTERS =================
 
-    public Long getId() {
-        return id;
-    }
+    public String getId() { return id; }
+    public void setId(String id) { this.id = id; }
 
-    public void setId(Long id) {
-        this.id = id;
-    }
+    public String getTitle() { return title; }
+    public void setTitle(String title) { this.title = title; }
 
-    public String getTitle() {
-        return title;
-    }
+    public String getDescription() { return description; }
+    public void setDescription(String description) { this.description = description; }
 
-    public void setTitle(String title) {
-        this.title = title;
-    }
+    public LocalDate getDueDate() { return dueDate; }
+    public void setDueDate(LocalDate dueDate) { this.dueDate = dueDate; }
 
-    public String getDescription() {
-        return description;
-    }
+    public TaskStatus getStatus() { return status; }
+    public void setStatus(TaskStatus status) { this.status = status; }
 
-    public void setDescription(String description) {
-        this.description = description;
-    }
+    public String getProjectId() { return projectId; }
+    public void setProjectId(String projectId) { this.projectId = projectId; }
 
-    public LocalDate getDueDate() {
-        return dueDate;
-    }
-
-    public void setDueDate(LocalDate dueDate) {
-        this.dueDate = dueDate;
-    }
-
-    public TaskStatus getStatus() {
-        return status;
-    }
-
-    public void setStatus(TaskStatus status) {
-        this.status = status;
-    }
-
-    public Long getProjectId() {
-        return projectId;
-    }
-
-    public void setProjectId(Long projectId) {
-        this.projectId = projectId;
-    }
-
-    public String getProjectTitle() {
-        return projectTitle;
-    }
-
-    public void setProjectTitle(String projectTitle) {
-        this.projectTitle = projectTitle;
-    }
+    public String getProjectTitle() { return projectTitle; }
+    public void setProjectTitle(String projectTitle) { this.projectTitle = projectTitle; }
 }

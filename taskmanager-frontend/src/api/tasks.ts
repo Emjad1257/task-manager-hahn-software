@@ -5,7 +5,9 @@ import type { TaskDto, UpdateTaskDto } from "../types/dto";
 // GET TASKS BY PROJECT
 // GET /api/tasks/project/{projectId}
 // ======================================================
-export async function getTasks(projectId: number): Promise<TaskDto[]> {
+export async function getTasks(
+  projectId: string
+): Promise<TaskDto[]> {
   const res = await api.get<TaskDto[]>(
     `/api/tasks/project/${projectId}`
   );
@@ -13,11 +15,11 @@ export async function getTasks(projectId: number): Promise<TaskDto[]> {
 }
 
 // ======================================================
-// CREATE TASK (FOR PROJECT)
+// CREATE TASK
 // POST /api/tasks/project/{projectId}
 // ======================================================
 export async function createTask(
-  projectId: number,
+  projectId: string,
   data: {
     title: string;
     description?: string;
@@ -36,7 +38,7 @@ export async function createTask(
 // PUT /api/tasks/{id}
 // ======================================================
 export async function updateTask(
-  id: number,
+  id: string,
   data: UpdateTaskDto
 ): Promise<TaskDto> {
   const res = await api.put<TaskDto>(
@@ -50,12 +52,14 @@ export async function updateTask(
 // DELETE TASK
 // DELETE /api/tasks/{id}
 // ======================================================
-export async function deleteTask(id: number): Promise<void> {
+export async function deleteTask(
+  id: string
+): Promise<void> {
   await api.delete(`/api/tasks/${id}`);
 }
 
 // ======================================================
-// GET ALL TASKS (GLOBAL)
+// GET ALL TASKS (USER)
 // GET /api/tasks
 // ======================================================
 export async function getAllTasks(): Promise<TaskDto[]> {
@@ -67,7 +71,9 @@ export async function getAllTasks(): Promise<TaskDto[]> {
 // GET TASK BY ID
 // GET /api/tasks/{id}
 // ======================================================
-export async function getTaskById(id: number): Promise<TaskDto> {
+export async function getTaskById(
+  id: string
+): Promise<TaskDto> {
   const res = await api.get<TaskDto>(`/api/tasks/${id}`);
   return res.data;
 }

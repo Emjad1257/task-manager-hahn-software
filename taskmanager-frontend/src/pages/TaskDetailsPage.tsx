@@ -12,7 +12,6 @@ import {
   Card,
   CardContent,
   Divider,
-  Button,
 } from "@mui/material";
 
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
@@ -24,16 +23,24 @@ import TaskEditDialog from "../components/TaskEditDialog";
 import ConfirmDialog from "../components/ConfirmDialog";
 
 export default function TaskDetailsPage() {
-  const { id } = useParams();
+  const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
 
   const [task, setTask] = useState<TaskDto | null>(null);
   const [openEdit, setOpenEdit] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
 
-  const loadTask = () => {
-    if (id) {
-      getTaskById(Number(id)).then(setTask);
+  const loadTask = async () => {
+    if (!id) {
+      navigate("/tasks", { replace: true });
+      return;
+    }
+
+    try {
+      const t = await getTaskById(id);
+      setTask(t);
+    } catch {
+      navigate("/tasks", { replace: true });
     }
   };
 
@@ -59,9 +66,7 @@ export default function TaskDetailsPage() {
               justifyContent="space-between"
               alignItems="center"
             >
-              <Typography variant="h4">
-                {task.title}
-              </Typography>
+              <Typography variant="h4">{task.title}</Typography>
 
               <Stack direction="row" spacing={1}>
                 <IconButton onClick={() => setOpenEdit(true)}>
@@ -149,7 +154,7 @@ export default function TaskDetailsPage() {
         onCancel={() => setConfirmDelete(false)}
         onConfirm={async () => {
           await deleteTask(task.id);
-          navigate("/tasks");
+          navigate("/tasks", { replace: true });
         }}
       />
     </Box>

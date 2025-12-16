@@ -11,7 +11,7 @@ import {
 } from "@mui/material";
 
 type Props = {
-  projectId: number;
+  projectId: string; // ✅ STRING (Mongo)
   onCreated: () => void;
 };
 

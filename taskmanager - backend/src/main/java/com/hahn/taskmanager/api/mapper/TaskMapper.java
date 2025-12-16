@@ -18,8 +18,8 @@ public class TaskMapper {
                 task.getDescription(),
                 task.getDueDate(),
                 task.getStatus(),
-                task.getProject().getId(),       //  projectId
-                task.getProject().getTitle()     //  projectTitle
+                task.getProjectId(),   // ✅ projectId direct
+                null                   // ❌ projectTitle non disponible en NoSQL
         );
     }
 

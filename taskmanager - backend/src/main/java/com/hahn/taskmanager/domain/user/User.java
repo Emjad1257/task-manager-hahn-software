@@ -1,31 +1,25 @@
 package com.hahn.taskmanager.domain.user;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
-import com.hahn.taskmanager.domain.project.Project;
-import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
+import org.springframework.data.annotation.Id;
+import org.springframework.data.mongodb.core.mapping.Document;
 
-import java.util.List;
-
-@Entity
-@Table(name = "users")
+@Document(collection = "users")
 public class User {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    private String id;   // MongoDB ID (ObjectId en String)
 
     @NotBlank
-    @Column(nullable = false, unique = true)
     private String email;
 
     @NotBlank
-    @Column(nullable = false)
+    @JsonIgnore
     private String password;
 
-    @JsonIgnore
-    @OneToMany(mappedBy = "owner", cascade = CascadeType.ALL, orphanRemoval = true)
-    private List<Project> projects;
+    // 🔴 PAS de @OneToMany en MongoDB
+    // Les projets seront liés via userId dans Project
 
     public User() {}
 
@@ -35,11 +29,12 @@ public class User {
     }
 
     // Getters / Setters
-    public Long getId() {
+
+    public String getId() {
         return id;
     }
 
-    public void setId(Long id) {
+    public void setId(String id) {
         this.id = id;
     }
 
@@ -57,13 +52,5 @@ public class User {
 
     public void setPassword(String password) {
         this.password = password;
-    }
-
-    public List<Project> getProjects() {
-        return projects;
-    }
-
-    public void setProjects(List<Project> projects) {
-        this.projects = projects;
     }
 }

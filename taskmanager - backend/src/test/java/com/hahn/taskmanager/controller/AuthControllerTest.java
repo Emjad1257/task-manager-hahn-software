@@ -45,19 +45,22 @@ class AuthControllerTest {
 
         User user = new User();
         user.setEmail("admin@hahn.com");
-        user.setPassword("$2a$10$encoded");
+        user.setPassword("$2a$10$encodedPassword");
 
-        when(userService.findByEmail("admin@hahn.com")).thenReturn(user);
-        when(passwordEncoder.matches("wrong", "$2a$10$encoded")).thenReturn(false);
+        when(userService.findByEmail("admin@hahn.com"))
+                .thenReturn(user);
 
-        LoginRequest req = new LoginRequest();
-        req.setEmail("admin@hahn.com");
-        req.setPassword("wrong");
+        when(passwordEncoder.matches("wrong", "$2a$10$encodedPassword"))
+                .thenReturn(false);
+
+        LoginRequest request = new LoginRequest();
+        request.setEmail("admin@hahn.com");
+        request.setPassword("wrong");
 
         mockMvc.perform(
                 post("/auth/login")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(mapper.writeValueAsString(req))
+                        .content(mapper.writeValueAsString(request))
         )
         .andExpect(status().isUnauthorized());
     }

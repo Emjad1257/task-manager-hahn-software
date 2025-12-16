@@ -33,13 +33,10 @@ public class TaskController {
         this.taskMapper = taskMapper;
     }
 
-    // ======================================================
-    // CREATE TASK (for a project)
-    // POST /api/tasks/project/{projectId}
-    // ======================================================
+    // ================= CREATE TASK =================
     @PostMapping("/project/{projectId}")
     public ResponseEntity<?> createTask(
-            @PathVariable Long projectId,
+            @PathVariable String projectId,
             @RequestBody @Valid TaskDto dto
     ) {
         User user = authUtil.getAuthenticatedUser();
@@ -48,32 +45,30 @@ public class TaskController {
         if (project == null)
             return ResponseEntity.status(404).body("Project not found");
 
-        if (!project.getOwner().getId().equals(user.getId()))
+        if (!project.getUserId().equals(user.getId()))
             return ResponseEntity.status(403).body("Access denied");
 
         Task task = taskService.createTask(
                 dto.getTitle(),
                 dto.getDescription(),
                 dto.getDueDate(),
-                project
+                projectId,
+                user.getId()
         );
 
         return ResponseEntity.ok(taskMapper.toDto(task));
     }
 
-    // ======================================================
-    // GET TASKS BY PROJECT
-    // GET /api/tasks/project/{projectId}
-    // ======================================================
+    // ================= GET TASKS BY PROJECT =================
     @GetMapping("/project/{projectId}")
-    public ResponseEntity<?> getTasksByProject(@PathVariable Long projectId) {
+    public ResponseEntity<?> getTasksByProject(@PathVariable String projectId) {
         User user = authUtil.getAuthenticatedUser();
         Project project = projectService.getById(projectId);
 
         if (project == null)
             return ResponseEntity.status(404).body("Project not found");
 
-        if (!project.getOwner().getId().equals(user.getId()))
+        if (!project.getUserId().equals(user.getId()))
             return ResponseEntity.status(403).body("Access denied");
 
         return ResponseEntity.ok(
@@ -83,10 +78,7 @@ public class TaskController {
         );
     }
 
-    // ======================================================
-    // GET ALL TASKS OF AUTHENTICATED USER
-    // GET /api/tasks
-    // ======================================================
+    // ================= GET ALL USER TASKS =================
     @GetMapping
     public ResponseEntity<?> getAllUserTasks() {
         User user = authUtil.getAuthenticatedUser();
@@ -98,13 +90,25 @@ public class TaskController {
         );
     }
 
-    // ======================================================
-    // UPDATE TASK
-    // PUT /api/tasks/{id}
-    // ======================================================
+    // ================= GET TASK BY ID =================
+    @GetMapping("/{id}")
+    public ResponseEntity<?> getTaskById(@PathVariable String id) {
+        User user = authUtil.getAuthenticatedUser();
+        Task task = taskService.getById(id);
+
+        if (task == null)
+            return ResponseEntity.status(404).body("Task not found");
+
+        if (!task.getUserId().equals(user.getId()))
+            return ResponseEntity.status(403).body("Access denied");
+
+        return ResponseEntity.ok(taskMapper.toDto(task));
+    }
+
+    // ================= UPDATE TASK =================
     @PutMapping("/{id}")
     public ResponseEntity<?> updateTask(
-            @PathVariable Long id,
+            @PathVariable String id,
             @RequestBody @Valid TaskDto dto
     ) {
         User user = authUtil.getAuthenticatedUser();
@@ -113,7 +117,7 @@ public class TaskController {
         if (task == null)
             return ResponseEntity.status(404).body("Task not found");
 
-        if (!task.getProject().getOwner().getId().equals(user.getId()))
+        if (!task.getUserId().equals(user.getId()))
             return ResponseEntity.status(403).body("Access denied");
 
         Task updated = taskService.updateTask(
@@ -127,40 +131,19 @@ public class TaskController {
         return ResponseEntity.ok(taskMapper.toDto(updated));
     }
 
-    // ======================================================
-    // DELETE TASK
-    // DELETE /api/tasks/{id}
-    // ======================================================
+    // ================= DELETE TASK =================
     @DeleteMapping("/{id}")
-    public ResponseEntity<?> deleteTask(@PathVariable Long id) {
+    public ResponseEntity<?> deleteTask(@PathVariable String id) {
         User user = authUtil.getAuthenticatedUser();
         Task task = taskService.getById(id);
 
         if (task == null)
             return ResponseEntity.status(404).body("Task not found");
 
-        if (!task.getProject().getOwner().getId().equals(user.getId()))
+        if (!task.getUserId().equals(user.getId()))
             return ResponseEntity.status(403).body("Access denied");
 
-        taskService.deleteTask(task);
+        taskService.deleteTask(id);
         return ResponseEntity.noContent().build();
     }
-    // ======================================================
-    // GET TASK BY ID
-    // GET /api/tasks/{id}
-    // ======================================================
-    @GetMapping("/{id}")
-    public ResponseEntity<?> getTaskById(@PathVariable Long id) {
-        User user = authUtil.getAuthenticatedUser();
-        Task task = taskService.getById(id);
-
-        if (task == null)
-            return ResponseEntity.status(404).body("Task not found");
-
-        if (!task.getProject().getOwner().getId().equals(user.getId()))
-            return ResponseEntity.status(403).body("Access denied");
-
-        return ResponseEntity.ok(taskMapper.toDto(task));
-    }
-
 }

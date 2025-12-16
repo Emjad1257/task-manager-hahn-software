@@ -1,18 +1,14 @@
 package com.hahn.taskmanager.domain.task;
 
-import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.mongodb.repository.MongoRepository;
 
 import java.util.List;
 
-public interface TaskRepository extends JpaRepository<Task, Long> {
+public interface TaskRepository extends MongoRepository<Task, String> {
 
-    List<Task> findByProjectId(Long projectId);
+    List<Task> findByProjectId(String projectId);
 
-    long countByProjectIdAndStatus(
-        Long projectId,
-        TaskStatus status
-    );
-    List<Task> findByProjectOwnerId(Long ownerId);
+    List<Task> findByUserId(String userId);
 
+    long countByProjectIdAndStatus(String projectId, TaskStatus status);
 }
-

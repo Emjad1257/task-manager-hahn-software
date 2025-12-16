@@ -34,10 +34,16 @@ import ConfirmDialog from "../components/ConfirmDialog";
 import TaskItem from "../components/TaskItem";
 
 export default function ProjectDetailsPage() {
-  const { id } = useParams();
+  const { id } = useParams<{ id?: string }>();
   const navigate = useNavigate();
 
-  const projectId = Number(id);
+  // 🚑 sécurité
+  if (!id) {
+    navigate("/projects", { replace: true });
+    return null;
+  }
+
+  const projectId = id; // ✅ STRING
 
   const [project, setProject] = useState<ProjectDto | null>(null);
   const [tasks, setTasks] = useState<TaskDto[]>([]);
@@ -47,17 +53,9 @@ export default function ProjectDetailsPage() {
   const [confirmDeleteProject, setConfirmDeleteProject] =
     useState(false);
 
-  // 🚑 INVALID URL → go back safely
-  useEffect(() => {
-    if (isNaN(projectId)) {
-      navigate("/projects", { replace: true });
-    }
-  }, [projectId]);
-
   const load = async () => {
     try {
       const p = await getProjectById(projectId);
-
       if (!p) {
         navigate("/projects", { replace: true });
         return;
@@ -75,12 +73,11 @@ export default function ProjectDetailsPage() {
     load();
   }, []);
 
-  // ⏳ Wait until project is loaded
   if (!project) return null;
 
   return (
     <Box maxWidth={900} mx="auto">
-      {/* ===== Header ===== */}
+      {/* HEADER */}
       <Stack direction="row" alignItems="center" spacing={2} mb={3}>
         <IconButton onClick={() => navigate("/projects")}>
           <ArrowBackIcon />
@@ -104,7 +101,7 @@ export default function ProjectDetailsPage() {
         </Button>
       </Stack>
 
-      {/* ===== Progress ===== */}
+      {/* PROGRESS */}
       <Card sx={{ mb: 4 }}>
         <CardContent>
           <Typography variant="h6" gutterBottom>
@@ -113,14 +110,9 @@ export default function ProjectDetailsPage() {
 
           {progress && (
             <>
-              <Stack
-                direction="row"
-                justifyContent="space-between"
-                mb={1}
-              >
+              <Stack direction="row" justifyContent="space-between" mb={1}>
                 <Typography variant="body2">
-                  {progress.completedTasks} /{" "}
-                  {progress.totalTasks} tasks done
+                  {progress.completedTasks} / {progress.totalTasks} tasks
                 </Typography>
                 <Typography variant="body2">
                   {Math.round(progress.progressPercentage)}%
@@ -136,7 +128,7 @@ export default function ProjectDetailsPage() {
         </CardContent>
       </Card>
 
-      {/* ===== Create Task ===== */}
+      {/* CREATE TASK */}
       <Card sx={{ mb: 4 }}>
         <CardContent>
           <Typography variant="h6" gutterBottom>
@@ -149,7 +141,7 @@ export default function ProjectDetailsPage() {
         </CardContent>
       </Card>
 
-      {/* ===== Tasks ===== */}
+      {/* TASK LIST */}
       <Card>
         <CardContent>
           <Typography variant="h6" gutterBottom>
@@ -159,21 +151,17 @@ export default function ProjectDetailsPage() {
 
           {tasks.length === 0 && (
             <Typography color="text.secondary">
-              No tasks yet. Start by adding one 👆
+              No tasks yet.
             </Typography>
           )}
 
           {tasks.map((task) => (
-            <TaskItem
-              key={task.id}
-              task={task}
-              onUpdated={load}
-            />
+            <TaskItem key={task.id} task={task} onUpdated={load} />
           ))}
         </CardContent>
       </Card>
 
-      {/* ===== Delete Project Confirmation ===== */}
+      {/* DELETE CONFIRM */}
       <ConfirmDialog
         open={confirmDeleteProject}
         title="Delete Project"
